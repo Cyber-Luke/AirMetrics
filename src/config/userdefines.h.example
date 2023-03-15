@@ -1,0 +1,144 @@
+//====================================================================================================================================
+// User / hardware specific definitions - EXAMPLE FILE
+//
+// Copy this file to userdefines.h and adapt the values to your hardware.
+// Do NOT add userdefines.h to version control!
+//====================================================================================================================================
+
+// ** Please uncomment exactly one of the following CPU definitions
+//#define CPU WIFI   // Heltec WiFi Kit 32
+#define CPU LORA     // Heltec WiFi LoRa 32 (V2) - Standard for AirMetrics
+//#define CPU STICK  // Heltec Wireless Stick
+
+// ** Debug level for serial output (USB)
+//#define   SERIAL_DEBUG Serial_None            // No serial output
+//#define   SERIAL_DEBUG Serial_Debug           // Debug and errors only
+#define   SERIAL_DEBUG Serial_Logging         // Complete measurement data logs
+//#define   SERIAL_DEBUG Serial_One_Minute_Log  // One-minute logs
+//#define   SERIAL_DEBUG Serial_Statistics_Log  // Timing statistics
+
+// === WiFi Configuration ===
+// Time for WiFi connection attempt [seconds]
+#define CONNECT_TIMEOUT 150
+
+// Time for configuration via local access point [seconds]  
+#define WAIT_4_CONFIG 180
+
+// === Hardware Features ===
+// Speaker signals: 1=On, 0=Off
+#define SPEAKER_TICK 0
+
+// White LED blinks with every tick
+#define LED_TICK 1
+
+// Enable display
+#define SHOW_DISPLAY 1
+
+// Play startup sound
+#define PLAY_SOUND 0
+
+// === Server Configuration ===
+// Madavi for real-time values (for non-LoRa devices)
+#define SEND2MADAVI 0
+
+// Luftdaten.info standard server (for non-LoRa devices)
+#define SEND2LUFTDATEN 0
+
+// TTN LoRaWAN sending (main configuration for AirMetrics)
+// When enabled, MADAVI and LUFTDATEN should be disabled!
+#define SEND2LORA 1
+
+// Debug information when sending to servers
+#define DEBUG_SERVER_SEND 1
+
+// === LoRaWAN Configuration ===
+// TTN transmission interval in seconds (default: 300 = 5 minutes)
+// For testing, can be reduced to 30 seconds
+#define TTN_MESSAGING_INTERVAL 30
+
+// === Sensor Configuration ===
+// Measurement interval for local display [milliseconds]
+#define MEASUREMENT_INTERVAL 2000
+
+// Number of measurements for average calculation
+#define AVERAGING_SAMPLES 5
+
+// === Display Configuration ===
+// Display update interval [milliseconds]
+#define DISPLAY_UPDATE_INTERVAL 1000
+
+// Display brightness (0-255)
+#define DISPLAY_BRIGHTNESS 128
+
+// === GPS Configuration ===
+// Enable GPS (1) or disable (0)
+#define ENABLE_GPS 1
+
+// GPS timeout for fix [seconds]
+#define GPS_FIX_TIMEOUT 60
+
+// === Power Management ===
+// Enable deep sleep between measurements (experimental)
+#define ENABLE_DEEP_SLEEP 0
+
+// Deep sleep duration [microseconds] 
+#define DEEP_SLEEP_DURATION 30000000  // 30 seconds
+
+// === Error Handling ===
+// Maximum number of sensor read errors before restart
+#define MAX_SENSOR_ERRORS 10
+
+// Maximum number of LoRaWAN connection errors before restart
+#define MAX_LORAWAN_ERRORS 5
+
+// === Calibration Values ===
+// DHT11 temperature offset [degrees Celsius]
+#define DHT_TEMP_OFFSET 0.0
+
+// DHT11 humidity offset [percent]
+#define DHT_HUMIDITY_OFFSET 0.0
+
+// MQ135 calibration factor
+#define MQ135_CALIBRATION_FACTOR 1.0
+
+// === Advanced Configuration ===
+// Enable watchdog timer
+#define ENABLE_WATCHDOG 1
+
+// Enable OTA updates (experimental)
+#define ENABLE_OTA 0
+
+// Web server for local configuration
+#define ENABLE_WEB_CONFIG 0
+
+//====================================================================================================================================
+// END of user-defined parameters. Do not change anything below this line!
+//====================================================================================================================================
+
+// === Configuration Validation ===
+#if !defined(CPU)
+    #error "CPU must be defined (WIFI, LORA, or STICK)"
+#endif
+
+#if SEND2LORA && (SEND2MADAVI || SEND2LUFTDATEN)
+    #warning "LoRaWAN is enabled. MADAVI and LUFTDATEN should be disabled."
+#endif
+
+#if TTN_MESSAGING_INTERVAL < 30
+    #warning "TTN transmission interval under 30 seconds may lead to rate limiting."
+#endif
+
+// === Hardware-specific Definitions ===
+#if CPU == LORA
+    #define HAS_LORA 1
+    #define HAS_DISPLAY 1
+    #define BOARD_TYPE "Heltec WiFi LoRa 32 V2"
+#elif CPU == WIFI  
+    #define HAS_LORA 0
+    #define HAS_DISPLAY 1
+    #define BOARD_TYPE "Heltec WiFi Kit 32"
+#elif CPU == STICK
+    #define HAS_LORA 1
+    #define HAS_DISPLAY 1
+    #define BOARD_TYPE "Heltec Wireless Stick"
+#endif
